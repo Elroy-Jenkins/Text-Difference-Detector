@@ -1,0 +1,28 @@
+# Text Diff
+
+## [⬇ Download the latest version](https://github.com/Elroy-Jenkins/TextDiff/releases/latest/download/TextDiff.html)
+
+Shows the differences between two texts, in the style of tracked changes in Word.
+Made for comparing two cells copied from Google Sheets.
+
+![Two texts and their differences, with removed text struck out in red and added text underlined in blue](screenshot.png)
+
+## How to use
+
+1. Download `TextDiff.html` and double-click it: it opens in your browser. There is nothing to install.
+2. Paste the first text on the left and the second one on the right. Two neighbouring cells copied together each go in their own box.
+3. The differences appear below at once.
+
+Hover over the **?** button for a short guide.
+
+## Features
+
+- Removed text is struck out in red, added text is underlined in blue.
+- Changes that are hard to see are marked: extra spaces, line breaks, non-breaking spaces and invisible characters.
+- The number of differences is shown above the result.
+- **⇄** swaps the two texts and **Clear** empties everything. Ctrl+Z brings the texts back.
+- Only the text is compared, not bold, colours or other formatting.
+
+## Privacy
+
+The program works offline. The page loads nothing from the internet and sends nothing: your texts stay in your browser.
