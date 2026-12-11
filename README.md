@@ -3,7 +3,7 @@
 ## [⬇ Download the latest version](https://github.com/Elroy-Jenkins/Text-Difference-Detector/releases/latest/download/Text-Difference-Detector.html)
 
 Shows the differences between two texts, in the style of tracked changes in Word.
-Made for comparing two cells copied from Google Sheets.
+Paste and easily compare two cells copied from a spreadsheet.
 
 ![Two texts and their differences, with removed text struck out in red and added text underlined in blue](screenshot.png)
 
