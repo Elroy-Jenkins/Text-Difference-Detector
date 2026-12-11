@@ -1,6 +1,6 @@
-# Text Diff
+# Text Difference Detector
 
-## [⬇ Download the latest version](https://github.com/Elroy-Jenkins/TextDiff/releases/latest/download/TextDiff.html)
+## [⬇ Download the latest version](https://github.com/Elroy-Jenkins/Text-Difference-Detector/releases/latest/download/Text-Difference-Detector.html)
 
 Shows the differences between two texts, in the style of tracked changes in Word.
 Made for comparing two cells copied from Google Sheets.
@@ -9,7 +9,7 @@ Made for comparing two cells copied from Google Sheets.
 
 ## How to use
 
-1. Download `TextDiff.html` and double-click it: it opens in your browser. There is nothing to install.
+1. Download the file with the link above and double-click it: it opens in your browser. There is nothing to install.
 2. Paste the first text on the left and the second one on the right. Two neighbouring cells copied together each go in their own box.
 3. The differences appear below at once.
 

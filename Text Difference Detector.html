@@ -5,7 +5,7 @@
 <!-- Stops this page from loading or sending anything online. Opening another page is not covered, but nothing here does that. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Text Diff</title>
+<title>Text Difference Detector</title>
 <style>
   :root { color-scheme: light; }
   * { box-sizing: border-box; }
@@ -96,7 +96,7 @@
               <li>Only the text is compared, not bold, colours or other formatting.</li>
             </ul>
             <!-- Increase this number with every change to the file. -->
-            <p id="version">Version 1.8</p>
+            <p id="version">Version 1.9</p>
           </div>
         </div>
         <button id="clear" type="button">Clear</button>
@@ -272,6 +272,32 @@ function placeChange(a, b, change, previous, next) {
   for (const bound of ["a0", "a1", "b0", "b1"]) change[bound] += best;
 }
 
+// An apostrophe alone is too small to notice: when the one inside a word changes (straight or curly),
+// the change is extended to the whole word.
+function includeWholeWords(a, b, changes) {
+  const isWord = token => token !== undefined && /[\p{L}\p{N}]/u.test(token);
+  const isInnerApostrophe = (tokens, i) =>
+    /^['\u2018\u2019\u201B\u2032`\u00B4]$/.test(tokens[i]) && isWord(tokens[i - 1]) && isWord(tokens[i + 1]);
+  const isInsideWord = (tokens, i) => isWord(tokens[i]) || isInnerApostrophe(tokens, i);
+
+  const extended = [];
+  changes.forEach(({ a0, a1, b0, b1 }, i) => {
+    const previousEnd = i > 0 ? changes[i - 1].a1 : 0;
+    const nextStart = i < changes.length - 1 ? changes[i + 1].a0 : a.length;
+    const isReplacement = a0 < a1 && b0 < b1;
+    const startsInWord = isReplacement && isInnerApostrophe(a, a0) && isInnerApostrophe(b, b0);
+    const endsInWord = isReplacement && isInnerApostrophe(a, a1 - 1) && isInnerApostrophe(b, b1 - 1);
+    if (startsInWord) while (a0 > previousEnd && isInsideWord(a, a0 - 1)) { a0--; b0--; }
+    if (endsInWord) while (a1 < nextStart && isInsideWord(a, a1)) { a1++; b1++; }
+
+    // Two changes in the same word, as in "rock'n'roll", become one.
+    const last = extended[extended.length - 1];
+    if (last && a0 <= last.a1) { last.a1 = a1; last.b1 = b1; }
+    else extended.push({ a0, a1, b0, b1 });
+  });
+  return extended;
+}
+
 // Returns a list of blocks: { same } or { del, ins }.
 // del and ins are lists of texts: changed, unchanged, changed, and so on. An empty list means no text.
 function diff(before, after) {
@@ -281,7 +307,7 @@ function diff(before, after) {
 
   const blocks = [];
   let position = 0;
-  for (const { a0, a1, b0, b1 } of changes) {
+  for (const { a0, a1, b0, b1 } of includeWholeWords(a, b, changes)) {
     if (a0 > position) blocks.push({ same: a.slice(position, a0).join("") });
     blocks.push({ del: a0 < a1 ? [a.slice(a0, a1).join("")] : [], ins: b0 < b1 ? [b.slice(b0, b1).join("")] : [] });
     position = a1;
