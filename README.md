@@ -27,3 +27,7 @@ Hover over the **?** button for a short guide.
 ## Privacy
 
 The program works offline. The page loads nothing from the internet and sends nothing: your texts stay in your browser.
+
+## License
+
+[MIT](LICENSE)
