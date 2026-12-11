@@ -19,6 +19,7 @@ Hover over the **?** button for a short guide.
 
 - Removed text is struck out in red, added text is underlined in blue.
 - Changes that are hard to see are marked: extra spaces, line breaks, non-breaking spaces and invisible characters.
+- When only an apostrophe or a quotation mark changes, the whole word is marked so that it is not missed.
 - The number of differences is shown above the result.
 - **⇄** swaps the two texts and **Clear** empties everything. Ctrl+Z brings the texts back.
 - Only the text is compared, not bold, colours or other formatting.

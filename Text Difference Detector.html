@@ -15,6 +15,7 @@
     background: #f1f2f4; color: #1d1f23;
     font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
   }
+  h1 { margin: 0; padding-bottom: 12px; border-bottom: 1px solid #c5c9d0; font-size: 20px; font-weight: 700; text-align: center; }
   .inputs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; }
   .head { display: flex; justify-content: space-between; align-items: center; height: 30px; margin-bottom: 4px; }
   label, h2 { margin: 0; font-size: 14px; font-weight: 600; }
@@ -66,6 +67,7 @@
 </style>
 </head>
 <body>
+<h1>TEXT DIFFERENCE DETECTOR</h1>
 <div class="inputs">
   <div>
     <div class="head"><label for="left">Original</label></div>
@@ -96,7 +98,7 @@
               <li>Only the text is compared, not bold, colours or other formatting.</li>
             </ul>
             <!-- Increase this number with every change to the file. -->
-            <p id="version">Version 1.9</p>
+            <p id="version">Version 1.11</p>
           </div>
         </div>
         <button id="clear" type="button">Clear</button>
@@ -272,25 +274,34 @@ function placeChange(a, b, change, previous, next) {
   for (const bound of ["a0", "a1", "b0", "b1"]) change[bound] += best;
 }
 
-// An apostrophe alone is too small to notice: when the one inside a word changes (straight or curly),
-// the change is extended to the whole word.
+// An apostrophe or a quotation mark alone is too small to notice: when one is replaced by another
+// (straight, curly or French), the change is extended to the word it touches.
 function includeWholeWords(a, b, changes) {
   const isWord = token => token !== undefined && /[\p{L}\p{N}]/u.test(token);
-  const isInnerApostrophe = (tokens, i) =>
-    /^['\u2018\u2019\u201B\u2032`\u00B4]$/.test(tokens[i]) && isWord(tokens[i - 1]) && isWord(tokens[i + 1]);
-  const isInsideWord = (tokens, i) => isWord(tokens[i]) || isInnerApostrophe(tokens, i);
+  const isQuote = token => /^['"`\u00B4\u00AB\u00BB\u2018-\u201F\u2032\u2033\u2039\u203A]$/.test(token);
+  const isInsideWord = (tokens, i) =>
+    isWord(tokens[i]) || (isQuote(tokens[i]) && isWord(tokens[i - 1]) && isWord(tokens[i + 1]));
+  const isNotSpace = token => !/\s/.test(token);
 
   const extended = [];
   changes.forEach(({ a0, a1, b0, b1 }, i) => {
     const previousEnd = i > 0 ? changes[i - 1].a1 : 0;
     const nextStart = i < changes.length - 1 ? changes[i + 1].a0 : a.length;
-    const isReplacement = a0 < a1 && b0 < b1;
-    const startsInWord = isReplacement && isInnerApostrophe(a, a0) && isInnerApostrophe(b, b0);
-    const endsInWord = isReplacement && isInnerApostrophe(a, a1 - 1) && isInnerApostrophe(b, b1 - 1);
-    if (startsInWord) while (a0 > previousEnd && isInsideWord(a, a0 - 1)) { a0--; b0--; }
-    if (endsInWord) while (a1 < nextStart && isInsideWord(a, a1)) { a1++; b1++; }
+    // French quotation marks come with a space, so spaces are ignored here.
+    const del = a.slice(a0, a1).filter(isNotSpace), ins = b.slice(b0, b1).filter(isNotSpace);
+    if (isQuote(del[0]) && isQuote(ins[0])) {
+      // The word may be followed by punctuation, as in: "word."
+      let wordEnd = a0;
+      while (wordEnd > previousEnd && /^[.,;:!?\u2026]$/.test(a[wordEnd - 1])) wordEnd--;
+      let start = wordEnd;
+      while (start > previousEnd && isInsideWord(a, start - 1)) start--;
+      if (start < wordEnd) { b0 -= a0 - start; a0 = start; }
+    }
+    if (isQuote(del[del.length - 1]) && isQuote(ins[ins.length - 1])) {
+      while (a1 < nextStart && isInsideWord(a, a1)) { a1++; b1++; }
+    }
 
-    // Two changes in the same word, as in "rock'n'roll", become one.
+    // Two changes around the same word become one.
     const last = extended[extended.length - 1];
     if (last && a0 <= last.a1) { last.a1 = a1; last.b1 = b1; }
     else extended.push({ a0, a1, b0, b1 });
