@@ -1,4 +1,4 @@
-# Text Difference Detector
+![Text Difference Detector: compare two texts offline](banner.png)
 
 ## [⬇ Download the latest version](https://github.com/Elroy-Jenkins/Text-Difference-Detector/releases/latest/download/Text-Difference-Detector.html)
 
